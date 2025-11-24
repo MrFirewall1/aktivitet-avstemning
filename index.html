@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fotballavstemning – live</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #020617 0, #020617 45%, #000 100%);
+      color: #e5e7eb;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 48px 16px;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 28px;
+      padding: 28px 26px 30px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      backdrop-filter: blur(20px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    h1 span.emoji {
+      font-size: 1.9rem;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, rgba(37, 99, 235, 0.35), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(59, 130, 246, 0.9);
+      color: #dbeafe;
+      margin: 14px auto 10px;
+      max-width: 360px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 9px rgba(34, 197, 94, 0.9);
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #9ca3af;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .option-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .option input[type="radio"] {
+      accent-color: #22c55e;
+      width: 18px;
+      height: 18px;
+    }
+
+    .option label {
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .option-label-emoji {
+      font-size: 1.1rem;
+    }
+
+    .btn-link {
+      border-radius: 999px;
+      padding: 6px 14px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      opacity: 0.9;
+    }
+
+    .btn-link:hover {
+      opacity: 1;
+      background: #020617;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 6px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    button.vote-btn,
+    button.reset-btn {
+      border-radius: 999px;
+      padding: 9px 22px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.vote-btn {
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      color: #022c22;
+      box-shadow: 0 14px 32px rgba(22, 163, 74, 0.5);
+    }
+
+    button.reset-btn {
+      background: #020617;
+      color: #e5e7eb;
+      border: 1px solid #4b5563;
+    }
+
+    .message {
+      text-align: center;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+      margin-bottom: 6px;
+    }
+
+    .message.error { color: #fca5a5; }
+    .message.success { color: #4ade80; }
+
+    .results {
+      margin-top: 18px;
+      border-top: 1px solid #1f2937;
+      padding-top: 14px;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .result-row {
+      margin-bottom: 12px;
+    }
+
+    .result-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      gap: 12px;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid #111827;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.25s ease-out;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin-top: 24px;
+        padding-inline: 18px;
+      }
+      .option-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .btn-link {
+        align-self: flex-start;
+      }
+      .result-label {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1><span class="emoji">⚽</span>Fotballavstemning – live</h1>
+  <div class="badge">
+    <span class="badge-dot"></span>
+    <span>Alle ser samme stemmer i sanntid</span>
+  </div>
+  <p class="subtitle">Stem, og se resultatet oppdatere automatisk.</p>
+
+  <form id="voteForm">
+    <div class="options">
+      <div class="option">
+        <div class="option-top">
+          <div class="option-left">
+            <input type="radio" id="hasle" name="place" value="hasle" />
+            <label for="hasle">
+              <span class="option-label-emoji">🏟️</span>
+              <span>Off-Pitch – Hasle</span>
+            </label>
+          </div>
+          <a class="btn-link" href="https://www.off-pitch.no/booking" target="_blank" rel="noopener noreferrer">
+            🔗 Link
+          </a>
+        </div>
+      </div>
+
+      <div class="option">
+        <div class="option-top">
+          <div class="option-left">
+            <input type="radio" id="vallhall" name="place" value="vallhall" />
+            <label for="vallhall">
+              <span class="option-label-emoji">🌱</span>
+              <span>Vallhall – Helsfyr</span>
+            </label>
+          </div>
+          <a class="btn-link" href="https://vallhall.no/utleie/" target="_blank" rel="noopener noreferrer">
+            🔗 Link
+          </a>
+        </div>
+      </div>
+
+      <div class="option">
+        <div class="option-top">
+          <div class="option-left">
+            <input type="radio" id="cageball" name="place" value="cageball" />
+            <label for="cageball">
+              <span class="option-label-emoji">🧱</span>
+              <span>Cageball – Nydalen/Skjetten</span>
+            </label>
+          </div>
+          <a class="btn-link" href="https://cageball.goactivebooking.com/service-categories/1" target="_blank" rel="noopener noreferrer">
+            🔗 Link
+          </a>
+        </div>
+      </div>
+
+      <div class="option">
+        <div class="option-top">
+          <div class="option-left">
+            <input type="radio" id="haugerud" name="place" value="haugerud" />
+            <label for="haugerud">
+              <span class="option-label-emoji">📞</span>
+              <span>Haugerud/Hellerud</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button type="submit" class="vote-btn">Stem</button>
+      <button type="button" class="reset-btn" id="resetBtn">Nullstill</button>
+    </div>
+
+    <div id="message" class="message"></div>
+  </form>
+
+  <div class="results" id="results">
+    <div class="results-header">
+      <span>Resultater</span>
+      <span id="totalVotes">Resultater Totalt: 0</span>
+    </div>
+    <!-- Resultatrader kommer her -->
+  </div>
+
+  <div class="footer">
+    Stemmer lagres i Firebase Realtime Database for dette prosjektet.
+  </div>
+</div>
+
+<!-- Firebase + logikk -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import { getDatabase, ref, onValue, runTransaction, set } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+
+  // Din config (den du sendte til meg)
+  const firebaseConfig = {
+    apiKey: "AIzaSyA_sCAtcy-ScimXlPjKObzFB0iR1ba1HT0",
+    authDomain: "aktivitet-avstemning.firebaseapp.com",
+    databaseURL: "https://aktivitet-avstemning-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "aktivitet-avstemning",
+    storageBucket: "aktivitet-avstemning.firebasestorage.app",
+    messagingSenderId: "354369359562",
+    appId: "1:354369359562:web:dcfd95e1454df5883e6e33",
+    measurementId: "G-WSC7DBKXN5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const OPTIONS = [
+    { id: "hasle", label: "Off-Pitch – Hasle" },
+    { id: "vallhall", label: "Vallhall – Helsfyr" },
+    { id: "cageball", label: "Cageball – Nydalen/Skjetten" },
+    { id: "haugerud", label: "Haugerud/Hellerud" }
+  ];
+
+  const votesRef = ref(db, "votes");
+  const form = document.getElementById("voteForm");
+  const messageEl = document.getElementById("message");
+  const resultsDiv = document.getElementById("results");
+  const totalVotesSpan = document.getElementById("totalVotes");
+  const resetBtn = document.getElementById("resetBtn");
+
+  function renderResults(votes) {
+    // fjern gamle rader
+    resultsDiv.querySelectorAll(".result-row").forEach(row => row.remove());
+
+    let total = 0;
+    OPTIONS.forEach(o => {
+      total += (votes && votes[o.id]) || 0;
+    });
+
+    totalVotesSpan.textContent = "Resultater Totalt: " + total;
+
+    OPTIONS.forEach(opt => {
+      const count = (votes && votes[opt.id]) || 0;
+      const percent = total === 0 ? 0 : Math.round((count / total) * 100);
+
+      const row = document.createElement("div");
+      row.className = "result-row";
+
+      const label = document.createElement("div");
+      label.className = "result-label";
+      label.innerHTML = `<span>${opt.label}</span><span>${count} (${percent}%)</span>`;
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = percent + "%";
+
+      bar.appendChild(fill);
+      row.appendChild(label);
+      row.appendChild(bar);
+      resultsDiv.appendChild(row);
+    });
+  }
+
+  // Lytt på endringer i databasen (live)
+  onValue(votesRef, (snapshot) => {
+    const data = snapshot.val() || {};
+    renderResults(data);
+  });
+
+  // Håndter stemming
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    messageEl.textContent = "";
+    messageEl.className = "message";
+
+    const formData = new FormData(form);
+    const selected = formData.get("place");
+
+    if (!selected) {
+      messageEl.textContent = "Velg et alternativ før du stemmer.";
+      messageEl.classList.add("error");
+      return;
+    }
+
+    const optionRef = ref(db, "votes/" + selected);
+
+    runTransaction(optionRef, (current) => {
+      return (current || 0) + 1;
+    }).then(() => {
+      messageEl.textContent = "Stemme registrert!";
+      messageEl.classList.add("success");
+    }).catch((err) => {
+      console.error(err);
+      messageEl.textContent = "Noe gikk galt, prøv igjen.";
+      messageEl.classList.add("error");
+    });
+  });
+
+  // Nullstill alle stemmer i databasen
+  resetBtn.addEventListener("click", () => {
+    if (!confirm("Dette nullstiller alle stemmer for ALLE. Er du sikker?")) return;
+
+    const empty = {};
+    OPTIONS.forEach(o => empty[o.id] = 0);
+
+    set(votesRef, empty)
+      .then(() => {
+        messageEl.textContent = "Alle stemmer er nullstilt.";
+        messageEl.className = "message success";
+      })
+      .catch((err) => {
+        console.error(err);
+        messageEl.textContent = "Klarte ikke å nullstille stemmer.";
+        messageEl.className = "message error";
+      });
+  });
+</script>
+</body>
+</html>
