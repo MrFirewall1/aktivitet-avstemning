@@ -56,7 +56,7 @@
       background: radial-gradient(circle at top, rgba(37, 99, 235, 0.35), rgba(15, 23, 42, 0.95));
       border: 1px solid rgba(59, 130, 246, 0.9);
       color: #dbeafe;
-      margin: 14px auto 10px;
+      margin: 14px auto 8px;
       max-width: 360px;
     }
 
@@ -71,8 +71,16 @@
     p.subtitle {
       text-align: center;
       color: #9ca3af;
-      margin-bottom: 24px;
+      margin-bottom: 4px;
       font-size: 0.95rem;
+    }
+
+    p.helper {
+      text-align: center;
+      color: #6b7280;
+      margin-top: 0;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
     }
 
     .options {
@@ -106,10 +114,11 @@
       flex: 1;
     }
 
-    .option input[type="radio"] {
+    .option input[type="checkbox"] {
       accent-color: #22c55e;
       width: 18px;
       height: 18px;
+      cursor: pointer;
     }
 
     .option label {
@@ -235,6 +244,85 @@
       color: #6b7280;
     }
 
+    .suggestions {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed #1f2937;
+    }
+
+    .suggestions h2 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+    }
+
+    .suggestions p {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    .suggestion-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .suggestion-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .suggestion-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .suggestion-form input,
+    .suggestion-form textarea {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      padding: 7px 10px;
+      color: #e5e7eb;
+      font-size: 0.85rem;
+    }
+
+    .suggestion-form textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .suggestion-form input:focus,
+    .suggestion-form textarea:focus {
+      outline: none;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+    }
+
+    .suggestion-btn {
+      align-self: flex-start;
+      border-radius: 999px;
+      padding: 6px 16px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: #1f2937;
+      color: #e5e7eb;
+      border: 1px solid #4b5563;
+    }
+
+    .suggestion-btn:hover {
+      background: #020617;
+    }
+
+    #suggestionMessage {
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
     @media (max-width: 600px) {
       .container {
         margin-top: 24px;
@@ -251,6 +339,9 @@
         flex-direction: column;
         align-items: flex-start;
       }
+      .suggestion-row {
+        flex-direction: column;
+      }
     }
   </style>
 </head>
@@ -262,65 +353,11 @@
     <span>Alle ser samme stemmer i sanntid</span>
   </div>
   <p class="subtitle">Stem, og se resultatet oppdatere automatisk.</p>
+  <p class="helper">Du kan velge opptil 3 alternativer samtidig. Innspill dukker opp som egne valg.</p>
 
   <form id="voteForm">
-    <div class="options">
-      <div class="option">
-        <div class="option-top">
-          <div class="option-left">
-            <input type="radio" id="hasle" name="place" value="hasle" />
-            <label for="hasle">
-              <span class="option-label-emoji">🏟️</span>
-              <span>Off-Pitch – Hasle</span>
-            </label>
-          </div>
-          <a class="btn-link" href="https://www.off-pitch.no/booking" target="_blank" rel="noopener noreferrer">
-            🔗 Link
-          </a>
-        </div>
-      </div>
-
-      <div class="option">
-        <div class="option-top">
-          <div class="option-left">
-            <input type="radio" id="vallhall" name="place" value="vallhall" />
-            <label for="vallhall">
-              <span class="option-label-emoji">🌱</span>
-              <span>Vallhall – Helsfyr</span>
-            </label>
-          </div>
-          <a class="btn-link" href="https://vallhall.no/utleie/" target="_blank" rel="noopener noreferrer">
-            🔗 Link
-          </a>
-        </div>
-      </div>
-
-      <div class="option">
-        <div class="option-top">
-          <div class="option-left">
-            <input type="radio" id="cageball" name="place" value="cageball" />
-            <label for="cageball">
-              <span class="option-label-emoji">🧱</span>
-              <span>Cageball – Nydalen/Skjetten</span>
-            </label>
-          </div>
-          <a class="btn-link" href="https://cageball.goactivebooking.com/service-categories/1" target="_blank" rel="noopener noreferrer">
-            🔗 Link
-          </a>
-        </div>
-      </div>
-
-      <div class="option">
-        <div class="option-top">
-          <div class="option-left">
-            <input type="radio" id="haugerud" name="place" value="haugerud" />
-            <label for="haugerud">
-              <span class="option-label-emoji">📞</span>
-              <span>Haugerud/Hellerud</span>
-            </label>
-          </div>
-        </div>
-      </div>
+    <div id="optionsContainer" class="options">
+      <!-- Alternativer (statiske + innspill) genereres med JS -->
     </div>
 
     <div class="buttons">
@@ -339,17 +376,31 @@
     <!-- Resultatrader kommer her -->
   </div>
 
+  <div class="suggestions">
+    <h2>Egne innspill</h2>
+    <p>Har du andre forslag til aktivitet eller sted? Skriv det inn – forslaget blir et nytt valg i avstemningen 👇</p>
+    <div class="suggestion-form">
+      <div class="suggestion-row">
+        <input id="suggestionName" type="text" placeholder="Navn (valgfritt)" />
+        <input id="suggestionTitle" type="text" placeholder="Kort tittel (f.eks. 'Bowling på Lucky Bowl')" />
+      </div>
+      <textarea id="suggestionText" placeholder="Beskriv forslaget ditt (sted, tid, aktivitet, osv.) – valgfritt"></textarea>
+      <button class="suggestion-btn" id="suggestionBtn" type="button">Legg til som nytt forslag</button>
+    </div>
+    <div id="suggestionMessage" class="message"></div>
+  </div>
+
   <div class="footer">
-    Stemmer lagres i Firebase Realtime Database for dette prosjektet.
+    Stemmer og innspill lagres i Firebase Realtime Database for dette prosjektet.
   </div>
 </div>
 
 <!-- Firebase + logikk -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-  import { getDatabase, ref, onValue, runTransaction, set } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+  import { getDatabase, ref, onValue, runTransaction, set, push } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
 
-  // Din config (den du sendte til meg)
+  // Din config
   const firebaseConfig = {
     apiKey: "AIzaSyA_sCAtcy-ScimXlPjKObzFB0iR1ba1HT0",
     authDomain: "aktivitet-avstemning.firebaseapp.com",
@@ -364,33 +415,136 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  const OPTIONS = [
-    { id: "hasle", label: "Off-Pitch – Hasle" },
-    { id: "vallhall", label: "Vallhall – Helsfyr" },
-    { id: "cageball", label: "Cageball – Nydalen/Skjetten" },
-    { id: "haugerud", label: "Haugerud/Hellerud" }
+  // Faste alternativer (ligger kun i frontend)
+  const STATIC_OPTIONS = [
+    {
+      id: "hasle",
+      label: "Off-Pitch – Hasle",
+      emoji: "🏟️",
+      link: "https://www.off-pitch.no/booking"
+    },
+    {
+      id: "vallhall",
+      label: "Vallhall – Helsfyr",
+      emoji: "🌱",
+      link: "https://vallhall.no/utleie/"
+    },
+    {
+      id: "cageball",
+      label: "Cageball – Nydalen/Skjetten",
+      emoji: "🧱",
+      link: "https://cageball.goactivebooking.com/service-categories/1"
+    },
+    {
+      id: "haugerud",
+      label: "Haugerud/Hellerud",
+      emoji: "📞",
+      link: null
+    }
   ];
 
+  const MAX_SELECTIONS = 3;
+
+  // DB refs
   const votesRef = ref(db, "votes");
+  const dynamicOptionsRef = ref(db, "dynamicOptions");
+
+  // DOM
+  const optionsContainer = document.getElementById("optionsContainer");
   const form = document.getElementById("voteForm");
   const messageEl = document.getElementById("message");
   const resultsDiv = document.getElementById("results");
   const totalVotesSpan = document.getElementById("totalVotes");
   const resetBtn = document.getElementById("resetBtn");
 
-  function renderResults(votes) {
-    // fjern gamle rader
+  const suggestionNameInput = document.getElementById("suggestionName");
+  const suggestionTitleInput = document.getElementById("suggestionTitle");
+  const suggestionTextInput = document.getElementById("suggestionText");
+  const suggestionBtn = document.getElementById("suggestionBtn");
+  const suggestionMessageEl = document.getElementById("suggestionMessage");
+
+  let votesData = {};
+  let dynamicOptions = {}; // { optionId: { label, description, name, createdAt } }
+
+  function getAllOptionsArray() {
+    const dynamicArray = Object.entries(dynamicOptions).map(([id, value]) => ({
+      id,
+      label: value.label || "Forslag",
+      emoji: "💡",
+      link: null,
+      isDynamic: true
+    }));
+    return [...STATIC_OPTIONS, ...dynamicArray];
+  }
+
+  function renderOptions() {
+    const allOptions = getAllOptionsArray();
+    optionsContainer.innerHTML = "";
+
+    allOptions.forEach(opt => {
+      const optionDiv = document.createElement("div");
+      optionDiv.className = "option";
+
+      const topDiv = document.createElement("div");
+      topDiv.className = "option-top";
+
+      const leftDiv = document.createElement("div");
+      leftDiv.className = "option-left";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "vote-option";
+      checkbox.dataset.id = opt.id;
+      checkbox.id = "opt-" + opt.id;
+
+      const label = document.createElement("label");
+      label.htmlFor = "opt-" + opt.id;
+
+      const emojiSpan = document.createElement("span");
+      emojiSpan.className = "option-label-emoji";
+      emojiSpan.textContent = opt.emoji || "💡";
+
+      const textSpan = document.createElement("span");
+      textSpan.textContent = opt.label;
+
+      label.appendChild(emojiSpan);
+      label.appendChild(textSpan);
+
+      leftDiv.appendChild(checkbox);
+      leftDiv.appendChild(label);
+
+      topDiv.appendChild(leftDiv);
+
+      if (opt.link) {
+        const link = document.createElement("a");
+        link.className = "btn-link";
+        link.href = opt.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "🔗 Link";
+        topDiv.appendChild(link);
+      }
+
+      optionDiv.appendChild(topDiv);
+      optionsContainer.appendChild(optionDiv);
+    });
+  }
+
+  function renderResults() {
+    const allOptions = getAllOptionsArray();
+
+    // Fjern gamle rader
     resultsDiv.querySelectorAll(".result-row").forEach(row => row.remove());
 
     let total = 0;
-    OPTIONS.forEach(o => {
-      total += (votes && votes[o.id]) || 0;
+    allOptions.forEach(o => {
+      total += (votesData && votesData[o.id]) || 0;
     });
 
     totalVotesSpan.textContent = "Resultater Totalt: " + total;
 
-    OPTIONS.forEach(opt => {
-      const count = (votes && votes[opt.id]) || 0;
+    allOptions.forEach(opt => {
+      const count = (votesData && votesData[opt.id]) || 0;
       const percent = total === 0 ? 0 : Math.round((count / total) * 100);
 
       const row = document.createElement("div");
@@ -414,47 +568,77 @@
     });
   }
 
-  // Lytt på endringer i databasen (live)
+  function updateUI() {
+    renderOptions();
+    renderResults();
+  }
+
+  // Live oppdatering av votes
   onValue(votesRef, (snapshot) => {
-    const data = snapshot.val() || {};
-    renderResults(data);
+    votesData = snapshot.val() || {};
+    renderResults();
   });
 
-  // Håndter stemming
+  // Live oppdatering av dynamiske forslag (innspill)
+  onValue(dynamicOptionsRef, (snapshot) => {
+    dynamicOptions = snapshot.val() || {};
+    updateUI();
+  });
+
+  // Håndter stemming (flervalg)
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     messageEl.textContent = "";
     messageEl.className = "message";
 
-    const formData = new FormData(form);
-    const selected = formData.get("place");
+    const checkboxes = Array.from(document.querySelectorAll(".vote-option"));
+    const selectedIds = checkboxes
+      .filter(cb => cb.checked)
+      .map(cb => cb.dataset.id);
 
-    if (!selected) {
-      messageEl.textContent = "Velg et alternativ før du stemmer.";
+    if (selectedIds.length === 0) {
+      messageEl.textContent = "Velg minst ett alternativ før du stemmer.";
       messageEl.classList.add("error");
       return;
     }
 
-    const optionRef = ref(db, "votes/" + selected);
-
-    runTransaction(optionRef, (current) => {
-      return (current || 0) + 1;
-    }).then(() => {
-      messageEl.textContent = "Stemme registrert!";
-      messageEl.classList.add("success");
-    }).catch((err) => {
-      console.error(err);
-      messageEl.textContent = "Noe gikk galt, prøv igjen.";
+    if (selectedIds.length > MAX_SELECTIONS) {
+      messageEl.textContent = `Du kan maks velge ${MAX_SELECTIONS} alternativer.`;
       messageEl.classList.add("error");
+      return;
+    }
+
+    const promises = selectedIds.map(id => {
+      const optionRef = ref(db, "votes/" + id);
+      return runTransaction(optionRef, (current) => {
+        return (current || 0) + 1;
+      });
     });
+
+    Promise.all(promises)
+      .then(() => {
+        messageEl.textContent = "Stemme registrert!";
+        messageEl.classList.add("success");
+        // Fjern avhuking
+        checkboxes.forEach(cb => (cb.checked = false));
+      })
+      .catch((err) => {
+        console.error(err);
+        messageEl.textContent = "Noe gikk galt, prøv igjen.";
+        messageEl.classList.add("error");
+      });
   });
 
-  // Nullstill alle stemmer i databasen
+  // Nullstill alle stemmer (og lar innspill stå)
   resetBtn.addEventListener("click", () => {
-    if (!confirm("Dette nullstiller alle stemmer for ALLE. Er du sikker?")) return;
+    if (!confirm("Dette nullstiller alle stemmer for ALLE. Innspill beholdes. Er du sikker?")) return;
 
+    // Nullstill votes for alle nåværende alternativer (statiske + dynamiske)
+    const allOptions = getAllOptionsArray();
     const empty = {};
-    OPTIONS.forEach(o => empty[o.id] = 0);
+    allOptions.forEach(o => {
+      empty[o.id] = 0;
+    });
 
     set(votesRef, empty)
       .then(() => {
@@ -467,6 +651,50 @@
         messageEl.className = "message error";
       });
   });
+
+  // Håndter egne innspill → nye alternativer
+  suggestionBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    suggestionMessageEl.textContent = "";
+    suggestionMessageEl.className = "message";
+
+    const name = suggestionNameInput.value.trim();
+    const title = suggestionTitleInput.value.trim();
+    const text = suggestionTextInput.value.trim();
+
+    if (!title && !text) {
+      suggestionMessageEl.textContent = "Skriv minst en tittel eller en kort beskrivelse før du sender.";
+      suggestionMessageEl.classList.add("error");
+      return;
+    }
+
+    const label = title || (text.length > 50 ? text.slice(0, 47) + "…" : text);
+
+    const newRef = push(dynamicOptionsRef);
+    const payload = {
+      label,
+      description: text || null,
+      name: name || null,
+      createdAt: Date.now()
+    };
+
+    set(newRef, payload)
+      .then(() => {
+        suggestionMessageEl.textContent = "Forslag lagt til som nytt alternativ!";
+        suggestionMessageEl.classList.add("success");
+        suggestionNameInput.value = "";
+        suggestionTitleInput.value = "";
+        suggestionTextInput.value = "";
+      })
+      .catch((err) => {
+        console.error(err);
+        suggestionMessageEl.textContent = "Kunne ikke lagre forslaget, prøv igjen.";
+        suggestionMessageEl.classList.add("error");
+      });
+  });
+
+  // Første render (statiske alternativer) mens vi venter på Firebase
+  renderOptions();
 </script>
 </body>
 </html>
